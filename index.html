@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dropwise — Rainwater Harvesting & Savings Calculator</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <title>Dropwise — Smart Rainwater Harvesting Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
             --primary: #0284c7;
@@ -12,39 +12,58 @@
             --primary-light: #e0f2fe;
             --secondary: #0d9488;
             --secondary-light: #ccfbf1;
+            --accent: #f59e0b;
             --bg-main: #f8fafc;
             --card-bg: #ffffff;
             --text-dark: #0f172a;
-            --text-muted: #64748b;
+            --text-muted: #475569;
             --border: #e2e8f0;
-            --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+            --shadow: 0 12px 30px -8px rgba(15, 23, 42, 0.08);
+            --radius: 18px;
+        }
+
+        body.dark-mode {
+            --bg-main: #0b1120;
+            --card-bg: #1e293b;
+            --text-dark: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --primary-light: rgba(2, 132, 199, 0.2);
+            --secondary-light: rgba(13, 148, 136, 0.2);
+            --shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.45);
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Inter', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
         }
 
         body {
             background-color: var(--bg-main);
             color: var(--text-dark);
             line-height: 1.6;
+            transition: background 0.3s, color 0.3s;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
 
         /* Navbar */
         nav {
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(10px);
+            background: var(--card-bg);
             border-bottom: 1px solid var(--border);
             position: sticky;
             top: 0;
-            z-index: 100;
-            padding: 1rem 5%;
+            z-index: 1000;
+            padding: 0.85rem 4%;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
         }
 
         .logo {
@@ -53,440 +72,465 @@
             gap: 10px;
             font-size: 1.4rem;
             font-weight: 800;
-            color: var(--primary-dark);
-            letter-spacing: -0.5px;
+            color: var(--primary);
+            cursor: pointer;
         }
 
-        .logo-icon {
+        .logo-badge {
             background: linear-gradient(135deg, var(--primary), var(--secondary));
             color: white;
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 1.2rem;
         }
 
-        .nav-links {
+        .nav-menu {
             display: flex;
-            gap: 24px;
-            list-style: none;
+            gap: 6px;
+            flex-wrap: wrap;
         }
 
-        .nav-links a {
-            text-decoration: none;
+        .nav-btn {
+            background: transparent;
+            border: none;
             color: var(--text-muted);
-            font-weight: 500;
-            font-size: 0.95rem;
-            transition: color 0.2s;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
         }
 
-        .nav-links a:hover {
+        .nav-btn:hover {
+            background: var(--primary-light);
             color: var(--primary);
         }
 
-        /* Hero Section */
-        .hero {
-            background: linear-gradient(135deg, #0f172a 0%, #0369a1 55%, #0d9488 100%);
+        .nav-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
             color: white;
-            padding: 4.5rem 5% 5.5rem;
-            text-align: center;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
         }
 
-        .hero-badge {
-            display: inline-block;
-            background: rgba(255, 255, 255, 0.15);
-            padding: 6px 16px;
-            border-radius: 999px;
+        .theme-toggle {
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            color: var(--text-dark);
+            padding: 8px 12px;
+            border-radius: 10px;
+            cursor: pointer;
             font-size: 0.85rem;
             font-weight: 600;
-            margin-bottom: 1.2rem;
-            letter-spacing: 0.3px;
         }
 
-        .hero h1 {
-            font-size: clamp(2rem, 4vw, 3.2rem);
-            font-weight: 800;
-            max-width: 800px;
-            margin: 0 auto 1rem;
-            line-height: 1.15;
+        /* Page Sections (7 Distinct Views) */
+        .page-view {
+            display: none;
+            max-width: 1220px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 2.2rem 4% 4rem;
+            animation: fadeIn 0.35s ease;
+            flex: 1;
         }
 
-        .hero p {
-            font-size: 1.1rem;
-            color: #e0f2fe;
-            max-width: 650px;
-            margin: 0 auto 2rem;
+        .page-view.active {
+            display: block;
         }
 
-        .hero-btn {
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Common UI Components */
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-tag {
             display: inline-block;
-            background: white;
-            color: var(--primary-dark);
-            padding: 14px 30px;
-            border-radius: 10px;
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 0.8rem;
             font-weight: 700;
-            text-decoration: none;
-            transition: transform 0.2s, box-shadow 0.2s;
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            margin-bottom: 0.6rem;
         }
 
-        .hero-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 14px 24px rgba(0, 0, 0, 0.2);
+        .page-header h1 {
+            font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 0.5rem;
         }
 
-        /* Main Calculator Container */
-        .container {
-            max-width: 1200px;
-            margin: -3rem auto 4rem;
-            padding: 0 5%;
-        }
-
-        .calc-grid {
-            display: grid;
-            grid-template-columns: 1fr 1.25fr;
-            gap: 28px;
-            align-items: start;
-        }
-
-        @media (max-width: 900px) {
-            .calc-grid {
-                grid-template-columns: 1fr;
-            }
+        .page-header p {
+            color: var(--text-muted);
+            max-width: 680px;
+            font-size: 1rem;
         }
 
         .card {
             background: var(--card-bg);
-            border-radius: 18px;
-            padding: 28px;
-            box-shadow: var(--shadow);
             border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 26px;
+            box-shadow: var(--shadow);
         }
 
-        .card-title {
-            font-size: 1.25rem;
-            font-weight: 700;
-            margin-bottom: 6px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .card-subtitle {
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            margin-bottom: 22px;
-        }
-
-        /* Form Elements */
-        .form-group {
-            margin-bottom: 18px;
-        }
-
-        label {
-            display: block;
-            font-size: 0.88rem;
-            font-weight: 600;
-            margin-bottom: 6px;
-            color: var(--text-dark);
-        }
-
-        .input-row {
-            display: flex;
-            gap: 10px;
-        }
-
-        input, select {
-            width: 100%;
-            padding: 11px 14px;
-            border: 1.5px solid var(--border);
-            border-radius: 10px;
-            font-size: 0.95rem;
-            color: var(--text-dark);
-            background: #f8fafc;
-            transition: border-color 0.2s, background 0.2s;
-        }
-
-        input:focus, select:focus {
-            outline: none;
-            border-color: var(--primary);
-            background: white;
-        }
-
-        .btn-primary {
-            width: 100%;
-            padding: 14px;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-size: 1rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: opacity 0.2s, transform 0.1s;
-            margin-top: 8px;
-        }
-
-        .btn-primary:hover {
-            opacity: 0.95;
-            transform: translateY(-1px);
-        }
-
-        /* Dashboard Metrics */
-        .metrics-grid {
+        .grid-2 {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 16px;
-            margin-bottom: 24px;
-        }
-
-        @media (max-width: 520px) {
-            .metrics-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .metric-box {
-            background: #f8fafc;
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 18px;
-            transition: transform 0.2s;
-        }
-
-        .metric-box.highlight {
-            background: linear-gradient(135deg, var(--primary-light), var(--secondary-light));
-            border-color: #bae6fd;
-        }
-
-        .metric-label {
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-        }
-
-        .metric-value {
-            font-size: 1.65rem;
-            font-weight: 800;
-            color: var(--text-dark);
-            margin: 4px 0;
-        }
-
-        .metric-sub {
-            font-size: 0.82rem;
-            color: var(--primary-dark);
-            font-weight: 500;
-        }
-
-        /* Scenario Bars */
-        .scenarios {
-            background: #f8fafc;
-            border-radius: 14px;
-            padding: 18px;
-            border: 1px solid var(--border);
-            margin-bottom: 24px;
-        }
-
-        .scenarios h4 {
-            font-size: 0.95rem;
-            margin-bottom: 14px;
-            color: var(--text-dark);
-        }
-
-        .scenario-item {
-            margin-bottom: 12px;
-        }
-
-        .scenario-item:last-child {
-            margin-bottom: 0;
-        }
-
-        .scenario-header {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.85rem;
-            font-weight: 600;
-            margin-bottom: 5px;
-        }
-
-        .progress-track {
-            width: 100%;
-            height: 10px;
-            background: #e2e8f0;
-            border-radius: 999px;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            border-radius: 999px;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            transition: width 0.5s ease;
-        }
-
-        /* Monthly Chart */
-        .chart-section h4 {
-            font-size: 0.95rem;
-            margin-bottom: 14px;
-        }
-
-        .bar-chart {
-            display: grid;
-            grid-template-columns: repeat(12, 1fr);
-            gap: 8px;
-            height: 160px;
-            align-items: end;
-            padding: 14px 10px 8px;
-            background: #f8fafc;
-            border-radius: 14px;
-            border: 1px solid var(--border);
-        }
-
-        .bar-col {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            height: 100%;
-            justify-content: flex-end;
-        }
-
-        .bar-fill {
-            width: 100%;
-            max-width: 24px;
-            background: linear-gradient(180deg, var(--primary), var(--secondary));
-            border-radius: 6px 6px 0 0;
-            transition: height 0.5s ease;
-            position: relative;
-        }
-
-        .bar-fill:hover {
-            opacity: 0.85;
-        }
-
-        .bar-label {
-            font-size: 0.72rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            margin-top: 6px;
-        }
-
-        /* Info & Features Section */
-        .section {
-            max-width: 1200px;
-            margin: 4rem auto;
-            padding: 0 5%;
-        }
-
-        .section-header {
-            text-align: center;
-            margin-bottom: 2.5rem;
-        }
-
-        .section-header h2 {
-            font-size: 1.9rem;
-            font-weight: 800;
-            margin-bottom: 0.5rem;
-        }
-
-        .section-header p {
-            color: var(--text-muted);
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
             gap: 24px;
         }
 
-        @media (max-width: 800px) {
-            .features-grid {
-                grid-template-columns: 1fr;
-            }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
         }
 
-        .feature-card {
-            background: white;
-            padding: 24px;
-            border-radius: 16px;
+        @media (max-width: 880px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 13px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(2, 132, 199, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 11px 22px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* PAGE 1: HOME HERO & LIVE IMPACT */
+        .hero-box {
+            background: linear-gradient(135deg, #0f172a 0%, #0369a1 55%, #0d9488 100%);
+            color: white;
+            border-radius: 24px;
+            padding: 3.5rem 6%;
+            margin-bottom: 2.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-box h1 {
+            font-size: clamp(2rem, 4vw, 3.1rem);
+            font-weight: 800;
+            max-width: 720px;
+            line-height: 1.15;
+            margin-bottom: 1rem;
+        }
+
+        .hero-box p {
+            color: #e0f2fe;
+            max-width: 600px;
+            font-size: 1.08rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            background: var(--card-bg);
             border: 1px solid var(--border);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
         }
 
-        .feature-icon {
+        .stat-pill h3 {
             font-size: 1.8rem;
-            margin-bottom: 12px;
+            font-weight: 800;
+            color: var(--primary);
         }
 
-        .feature-card h3 {
-            font-size: 1.1rem;
+        /* PAGE 2: INTERACTIVE CALCULATOR */
+        .form-group { margin-bottom: 16px; }
+        label { display: block; font-size: 0.86rem; font-weight: 700; margin-bottom: 6px; }
+        input[type="number"], input[type="text"], select, textarea {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 11px;
+            background: var(--bg-main);
+            color: var(--text-dark);
+            font-size: 0.95rem;
+        }
+        input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+
+        .metric-card {
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+        }
+        .metric-card.accent {
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary-light));
+            border-color: rgba(2, 132, 199, 0.3);
+        }
+        .metric-val { font-size: 1.55rem; font-weight: 800; margin: 4px 0; }
+
+        .chart-bars {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 8px;
+            height: 170px;
+            align-items: end;
+            background: var(--bg-main);
+            padding: 14px 10px 8px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            margin-top: 12px;
+        }
+        .bar-wrap { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+        .bar {
+            width: 100%; max-width: 24px;
+            background: linear-gradient(180deg, var(--primary), var(--secondary));
+            border-radius: 6px 6px 0 0;
+            transition: height 0.4s ease;
+        }
+        .bar-lbl { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); margin-top: 5px; }
+
+        /* PAGE 3: CITY EXPLORER */
+        .city-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+        .city-tab {
+            padding: 10px 18px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text-dark);
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .city-tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        th { color: var(--text-muted); font-weight: 700; }
+
+        /* PAGE 4: SYSTEM DESIGNER & CHECKLIST */
+        .stage-step {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            padding: 16px;
+            border-radius: 14px;
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            margin-bottom: 14px;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        .stage-step:hover { border-color: var(--primary); }
+        .stage-num {
+            background: var(--primary);
+            color: white;
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; flex-shrink: 0;
+        }
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+        }
+        .check-item input { width: 18px; height: 18px; accent-color: var(--secondary); }
+
+        /* PAGE 5: ROI & TANK SIZER */
+        .progress-outer {
+            width: 100%; height: 14px;
+            background: var(--bg-main);
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            margin: 10px 0;
+        }
+        .progress-inner {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.4s ease;
+        }
+
+        /* PAGE 6: SUSTAINABILITY & ECO QUIZ */
+        .quiz-option {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border);
+            background: var(--bg-main);
+            color: var(--text-dark);
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .quiz-option:hover { border-color: var(--primary); }
+        .quiz-option.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+        .quiz-option.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+
+        /* PAGE 7: ABOUT & CONTACT */
+        .team-badge {
+            display: inline-block;
+            background: var(--secondary-light);
+            color: var(--secondary);
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
             margin-bottom: 8px;
         }
 
-        .feature-card p {
-            font-size: 0.9rem;
-            color: var(--text-muted);
-        }
-
-        /* Footer */
         footer {
-            background: #0f172a;
-            color: #94a3b8;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border);
+            padding: 1.8rem 4%;
             text-align: center;
-            padding: 2.5rem 5%;
-            margin-top: 4rem;
-            font-size: 0.9rem;
-        }
-
-        footer strong {
-            color: white;
+            color: var(--text-muted);
+            font-size: 0.88rem;
         }
     </style>
 </head>
 <body>
 
-    <!-- Navigation -->
+    <!-- Top Multi-Page Navigation -->
     <nav>
-        <div class="logo">
-            <div class="logo-icon">💧</div>
+        <div class="logo" onclick="switchPage('home')">
+            <div class="logo-badge">💧</div>
             <span>Dropwise</span>
         </div>
-        <ul class="nav-links">
-            <li><a href="#calculator">Calculator</a></li>
-            <li><a href="#how-it-works">How It Works</a></li>
-            <li><a href="#benefits">Sustainability</a></li>
-        </ul>
+        <div class="nav-menu" id="navMenu">
+            <button class="nav-btn active" data-page="home" onclick="switchPage('home')">1. Home</button>
+            <button class="nav-btn" data-page="calculator" onclick="switchPage('calculator')">2. Calculator</button>
+            <button class="nav-btn" data-page="cities" onclick="switchPage('cities')">3. City Rainfall</button>
+            <button class="nav-btn" data-page="designer" onclick="switchPage('designer')">4. System Guide</button>
+            <button class="nav-btn" data-page="roi" onclick="switchPage('roi')">5. Tank & ROI</button>
+            <button class="nav-btn" data-page="quiz" onclick="switchPage('quiz')">6. Eco Quiz</button>
+            <button class="nav-btn" data-page="about" onclick="switchPage('about')">7. Project & Contact</button>
+        </div>
+        <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙 Dark Mode</button>
     </nav>
 
-    <!-- Hero Banner -->
-    <header class="hero">
-        <div class="hero-badge">Smart Water Conservation & Financial Planner</div>
-        <h1>Turn Every Raindrop Into Clean Water & Real Savings</h1>
-        <p>Calculate your roof's rainwater harvesting potential, estimate optimal storage tank capacity, and see how much you save on water tanker costs across major cities.</p>
-        <a href="#calculator" class="hero-btn">Launch Calculator</a>
-    </header>
+    <!-- ==================== PAGE 1: HOME ==================== -->
+    <section class="page-view active" id="page-home">
+        <div class="hero-box">
+            <span class="page-tag" style="background: rgba(255,255,255,0.2); color: white;">Smart Water Harvesting Platform</span>
+            <h1>Capture Every Raindrop. Power a Water-Secure Future.</h1>
+            <p>Dropwise helps homeowners, students, and urban planners calculate rooftop rainwater yield, design filtration systems, compare city rainfall profiles, and evaluate financial savings.</p>
+            <div class="hero-actions">
+                <button class="btn" style="background: white; color: #0369a1;" onclick="switchPage('calculator')">Open Harvest Calculator →</button>
+                <button class="btn-outline" style="border-color: white; color: white;" onclick="switchPage('designer')">Explore 3D System Blueprint</button>
+            </div>
+        </div>
 
-    <!-- Main Calculator Section -->
-    <main class="container" id="calculator">
-        <div class="calc-grid">
-            
-            <!-- Left Card: User Inputs -->
+        <div class="grid-3" style="margin-bottom: 2.2rem;">
+            <div class="stat-pill">
+                <h3>240,000+ L</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Annual water harvestable from a single 10 Marla roof in Islamabad</p>
+            </div>
+            <div class="stat-pill">
+                <h3>PKR 360K+</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Potential yearly tanker bill reduction for medium households</p>
+            </div>
+            <div class="stat-pill">
+                <h3>7 Interactive Tools</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Yield simulator, city comparison, ROI planner, and eco quiz</p>
+            </div>
+        </div>
+
+        <div class="page-header">
+            <h2>Explore All 7 Platform Modules</h2>
+            <p>Click any module below to jump directly to that interactive tool.</p>
+        </div>
+
+        <div class="grid-3">
+            <div class="card" style="cursor: pointer;" onclick="switchPage('calculator')">
+                <h3>🧮 Harvest Calculator</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 6px;">Live sliders and inputs for Marla/Sq.Ft roof sizing, runoff coefficients, and 12-month charts.</p>
+            </div>
+            <div class="card" style="cursor: pointer;" onclick="switchPage('cities')">
+                <h3>🌦️ City Climate Explorer</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 6px;">Compare monthly monsoon patterns across Islamabad, Lahore, Karachi, Peshawar, and Quetta.</p>
+            </div>
+            <div class="card" style="cursor: pointer;" onclick="switchPage('designer')">
+                <h3>🛠️ System Blueprint</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 6px;">Interactive step-by-step filtration guide and installation readiness checklist.</p>
+            </div>
+            <div class="card" style="cursor: pointer;" onclick="switchPage('roi')">
+                <h3>💰 Tank & Payback Planner</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 6px;">Simulate multi-year financial payback and compare storage tank dimensions.</p>
+            </div>
+            <div class="card" style="cursor: pointer;" onclick="switchPage('quiz')">
+                <h3>🌱 Sustainability & Quiz</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 6px;">Test your water conservation knowledge with an interactive scored quiz.</p>
+            </div>
+            <div class="card" style="cursor: pointer;" onclick="switchPage('about')">
+                <h3>📘 ICT Architecture & Contact</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 6px;">View the engineering formulas behind Dropwise and submit project feedback.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== PAGE 2: INTERACTIVE CALCULATOR ==================== -->
+    <section class="page-view" id="page-calculator">
+        <div class="page-header">
+            <span class="page-tag">Module 02 • Real-Time Simulator</span>
+            <h1>Rooftop Rainwater Harvest Calculator</h1>
+            <p>Adjust the sliders or type custom values—all charts and savings update automatically in real time.</p>
+        </div>
+
+        <div class="grid-2">
             <div class="card">
-                <h2 class="card-title">🏠 Roof & Household Setup</h2>
-                <p class="card-subtitle">Enter your property details to calculate annual harvest yield.</p>
+                <h3 style="margin-bottom: 16px;">🏠 Property & Roof Parameters</h3>
 
                 <div class="form-group">
-                    <label for="roofArea">Roof Catchment Area</label>
-                    <div class="input-row">
-                        <input type="number" id="roofArea" value="10" min="1" step="any">
-                        <select id="areaUnit" style="max-width: 145px;">
-                            <option value="marla" selected>Marla</option>
+                    <label>Roof Size: <span id="lblArea" style="color: var(--primary);">10</span></label>
+                    <input type="range" id="rangeArea" min="2" max="40" value="10" oninput="syncArea(this.value)">
+                    <div style="display: flex; gap: 10px; margin-top: 8px;">
+                        <input type="number" id="inputArea" value="10" min="1" oninput="syncArea(this.value)">
+                        <select id="unitSelect" onchange="updateCalculator()">
+                            <option value="marla" selected>Marla (25.29 m²)</option>
                             <option value="sqft">Sq. Feet</option>
                             <option value="sqm">Sq. Metres</option>
                         </select>
@@ -494,18 +538,18 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="roofType">Roof Material (Runoff Efficiency)</label>
-                    <select id="roofType">
-                        <option value="0.90">Metal Sheet (90% Efficiency)</option>
-                        <option value="0.85" selected>Concrete / RCC (85% Efficiency)</option>
-                        <option value="0.80">Clay / Concrete Tiles (80% Efficiency)</option>
-                        <option value="0.75">Asphalt Shingles (75% Efficiency)</option>
+                    <label>Roof Material (Runoff Efficiency)</label>
+                    <select id="roofSelect" onchange="updateCalculator()">
+                        <option value="0.90">Galvanized Metal Sheet (90%)</option>
+                                   <option value="0.85" selected>Concrete / RCC Slab (85%)</option>
+                        <option value="0.80">Clay / Ceramic Tiles (80%)</option>
+                        <option value="0.75">Asphalt Shingles (75%)</option>
                     </select>
                 </div>
 
                 <div class="form-group">
-                    <label for="citySelect">Select City (Annual Rainfall Profile)</label>
-                    <select id="citySelect">
+                    <label>City Rainfall Profile</label>
+                    <select id="citySelect" onchange="updateCalculator()">
                         <option value="Islamabad" selected>Islamabad (1,280 mm/yr)</option>
                         <option value="Lahore">Lahore (740 mm/yr)</option>
                         <option value="Peshawar">Peshawar (525 mm/yr)</option>
@@ -514,114 +558,563 @@
                     </select>
                 </div>
 
-                <div class="input-row">
-                    <div class="form-group" style="flex: 1;">
-                        <label for="people">Household Size</label>
-                        <input type="number" id="people" value="5" min="1" max="50">
-                    </div>
-                    <div class="form-group" style="flex: 1;">
-                        <label for="dryDays">Dry Days Reserve</label>
-                        <input type="number" id="dryDays" value="15" min="1" max="180">
-                    </div>
+                <div class="form-group">
+                    <label>First-Flush Diversion Loss: <span id="lblFlush" style="color: var(--primary);">10%</span></label>
+                    <input type="range" id="flushRange" min="5" max="20" value="10" oninput="updateCalculator()">
                 </div>
 
-                <div class="input-row">
-                    <div class="form-group" style="flex: 1;">
-                        <label for="tankerRate">Tanker Rate (PKR / 1000L)</label>
-                        <input type="number" id="tankerRate" value="1500" min="100">
-                    </div>
-                    <div class="form-group" style="flex: 1;">
-                        <label for="setupCost">System Cost (PKR)</label>
-                        <input type="number" id="setupCost" value="85000" min="1000">
-                    </div>
+                <div class="form-group">
+                    <label>Water Tanker Rate (PKR per 1,000 Litres)</label>
+                    <input type="number" id="tankerInput" value="1500" min="200" oninput="updateCalculator()">
                 </div>
-
-                <button class="btn-primary" onclick="calculateAll()">Calculate Rainwater Yield</button>
             </div>
 
-            <!-- Right Card: Results Dashboard -->
             <div class="card">
-                <h2 class="card-title">📊 Harvesting & Savings Dashboard</h2>
-                <p class="card-subtitle" id="summarySubtitle">Showing annual estimates for a 10 Marla Concrete roof in Islamabad.</p>
-
-                <div class="metrics-grid">
-                    <div class="metric-box highlight">
-                        <div class="metric-label">Annual Water Collected</div>
-                        <div class="metric-value" id="resLitres">0 L</div>
-                        <div class="metric-sub" id="resCubic">0 m³ (after 10% first-flush)</div>
+                <h3 style="margin-bottom: 14px;">📊 Live Harvest Output</h3>
+                <div class="grid-2" style="gap: 14px; margin-bottom: 18px;">
+                    <div class="metric-card accent">
+                        <small style="font-weight: 700; color: var(--text-muted);">ANNUAL WATER HARVESTED</small>
+                        <div class="metric-val" id="outLitres">0 L</div>
+                        <small id="outCubic" style="color: var(--primary); font-weight: 600;">0 m³ / year</small>
                     </div>
-
-                    <div class="metric-box highlight">
-                        <div class="metric-label">Annual Tanker Savings</div>
-                        <div class="metric-value" id="resSavings">PKR 0</div>
-                        <div class="metric-sub" id="resPayback">Payback: 0.0 years</div>
+                    <div class="metric-card accent">
+                        <small style="font-weight: 700; color: var(--text-muted);">ESTIMATED TANKER SAVINGS</small>
+                        <div class="metric-val" id="outSavings">PKR 0</div>
+                        <small id="outTankers" style="color: var(--secondary); font-weight: 600;">0 water tankers saved</small>
                     </div>
-
-                    <div class="metric-box">
-                        <div class="metric-label">Recommended Tank</div>
-                        <div class="metric-value" id="resTank">0 L</div>
-                        <div class="metric-sub" id="resDemand">Covers 15 dry days</div>
+                    <div class="metric-card">
+                        <small style="font-weight: 700; color: var(--text-muted);">EFFECTIVE CATCHMENT</small>
+                        <div class="metric-val" id="outSqm">0 m²</div>
+                        <small style="color: var(--text-muted);">Metric roof footprint</small>
                     </div>
-
-                    <div class="metric-box">
-                        <div class="metric-label">Annual Demand Covered</div>
-                        <div class="metric-value" id="resCoverage">0%</div>
-                        <div class="metric-sub" id="resPeople">For 5 family members</div>
+                    <div class="metric-card">
+                        <small style="font-weight: 700; color: var(--text-muted);">PEAK MONSOON MONTH</small>
+                        <div class="metric-val" id="outPeakMonth">Aug</div>
+                        <small id="outPeakLitres" style="color: var(--text-muted);">0 L in peak month</small>
                     </div>
                 </div>
 
-                <!-- Scenario Comparison -->
-                <div class="scenarios">
-                    <h4>Rainfall Scenario Comparison (Annual Yield)</h4>
-                    <div class="scenario-item">
-                        <div class="scenario-header">
-                            <span>Low Rainfall Year (50%)</span>
-                            <span id="scenLowText">0 L</span>
-                        </div>
-                        <div class="progress-track">
-                            <div class="progress-fill" id="scenLowBar" style="width: 33%;"></div>
-                        </div>
+                <h4>Monthly Collection Distribution (Litres)</h4>
+                <div class="chart-bars" id="calcChart"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== PAGE 3: CITY RAINFALL EXPLORER ==================== -->
+    <section class="page-view" id="page-cities">
+        <div class="page-header">
+            <span class="page-tag">Module 03 • Climate Intelligence</span>
+            <h1>Regional City Rainfall Comparison</h1>
+            <p>Select any city below to inspect its seasonal precipitation profile and monsoon concentration.</p>
+        </div>
+
+        <div class="city-tabs" id="cityTabs">
+            <button class="city-tab active" onclick="renderCityDetail('Islamabad', this)">Islamabad</button>
+            <button class="city-tab" onclick="renderCityDetail('Lahore', this)">Lahore</button>
+            <button class="city-tab" onclick="renderCityDetail('Peshawar', this)">Peshawar</button>
+            <button class="city-tab" onclick="renderCityDetail('Quetta', this)">Quetta</button>
+            <button class="city-tab" onclick="renderCityDetail('Karachi', this)">Karachi</button>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <h2 id="cityTitle">Islamabad Climate Profile</h2>
+                <p id="cityDesc" style="color: var(--text-muted); margin: 8px 0 18px;">High annual rainfall driven by strong summer monsoon currents (July–August) and winter western disturbances.</p>
+                <div class="grid-2" style="gap: 12px;">
+                    <div class="metric-card">
+                        <small>ANNUAL RAINFALL</small>
+                        <div class="metric-val" id="cityTotalMm">1,280 mm</div>
                     </div>
-                    <div class="scenario-item">
-                        <div class="scenario-header">
-                            <span>Normal Rainfall Year (100%)</span>
-                            <span id="scenNormText">0 L</span>
-                        </div>
-                        <div class="progress-track">
-                            <div class="progress-fill" id="scenNormBar" style="width: 66%;"></div>
-                        </div>
-                    </div>
-                    <div class="scenario-item">
-                        <div class="scenario-header">
-                            <span>Heavy Monsoon Year (150%)</span>
-                            <span id="scenHighText">0 L</span>
-                        </div>
-                        <div class="progress-track">
-                            <div class="progress-fill" id="scenHighBar" style="width: 100%;"></div>
-                        </div>
+                    <div class="metric-card">
+                        <small>10 MARLA YIELD (RCC)</small>
+                        <div class="metric-val" id="citySampleYield">247,668 L</div>
                     </div>
                 </div>
+                <div class="chart-bars" id="cityChart" style="margin-top: 20px;"></div>
+            </div>
 
-                <!-- Monthly Bar Chart -->
-                <div class="chart-section">
-                    <h4>Monthly Collection Breakdown (Litres)</h4>
-                    <div class="bar-chart" id="monthlyChart"></div>
+            <div class="card">
+                <h3>All-Cities Benchmark Table (10 Marla Concrete Roof)</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>City</th>
+                            <th>Annual Rain</th>
+                            <th>Harvested Yield</th>
+                            <th>Best Season</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cityTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== PAGE 4: SYSTEM DESIGNER & CHECKLIST ==================== -->
+    <section class="page-view" id="page-designer">
+        <div class="page-header">
+            <span class="page-tag">Module 04 • Engineering & Setup</span>
+            <h1>4-Stage Filtration & Installation Blueprint</h1>
+            <p>Click each stage of a residential rainwater harvesting system to inspect how water is cleaned and stored.</p>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <h3 style="margin-bottom: 14px;">Interactive System Flow</h3>
+                <div class="stage-step" onclick="showStageInfo(1)">
+                    <div class="stage-num">1</div>
+                    <div>
+                        <h4>Catchment & Leaf Screen</h4>
+                        <p style="font-size: 0.88rem; color: var(--text-muted);">Sloped RCC/Metal roof directs water into PVC gutters fitted with stainless steel leaf meshes.</p>
+                    </div>
+                </div>
+                <div class="stage-step" onclick="showStageInfo(2)">
+                    <div class="stage-num">2</div>
+                    <div>
+                        <h4>First-Flush Diverter Pipe</h4>
+                        <p style="font-size: 0.88rem; color: var(--text-muted);">Automatically diverts the first 1–2 mm of dusty roof runoff away from the storage tank.</p>
+                    </div>
+                </div>
+                <div class="stage-step" onclick="showStageInfo(3)">
+                    <div class="stage-num">3</div>
+                    <div>
+                        <h4>Sand, Gravel & Charcoal Filter</h4>
+                        <p style="font-size: 0.88rem; color: var(--text-muted);">Multi-layer media chamber removes fine silt, turbidity, and odor before storage.</p>
+                    </div>
+                </div>
+                <div class="stage-step" onclick="showStageInfo(4)">
+                    <div class="stage-num">4</div>
+                    <div>
+                        <h4>Storage Cistern & Overflow Recharge</h4>
+                        <p style="font-size: 0.88rem; color: var(--text-muted);">Covered food-grade tank stores clean water while excess overflows into a groundwater recharge bore.</p>
+                    </div>
+                </div>
+                <div id="stageDetailBox" class="metric-card accent" style="margin-top: 14px;">
+                    <strong>💡 Tip:</strong> Click any of the 4 stages above to view maintenance guidelines.
                 </div>
             </div>
 
-        </div>
-    </main>
-
-    <!-- How It Works Section -->
-    <section class="section" id="how-it-works">
-        <div class="section-header">
-            <h2>Engineering Behind Dropwise</h2>
-            <p>Built on standard hydrological runoff formulas with real-world loss adjustments.</p>
-        </div>
-        <div class="features-grid">
-            <div class="feature-card">
-                <div class="feature-icon">📐</div>
-                <h3>1. Catchment Area Conversion</h3>
-                <p>Converts Marla (25.29 m²) and Square Feet (0.0929 m²) into metric square metres where 1 mm of rain equals 1 litre per square metre.</p>
+            <div class="card">
+                <h3 style="margin-bottom: 8px;">Homeowner Readiness Checklist</h3>
+                <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">Check off items as you prepare your site:</p>
+                <div id="checklistContainer">
+                    <label class="check-item"><input type="checkbox" onchange="updateChecklist()"> Roof surface is free from lead paint or asbestos</label>
+                    <label class="check-item"><input type="checkbox" onchange="updateChecklist()"> Downpipes connect to a single collection manifold</label>
+                    <label class="check-item"><input type="checkbox" onchange="updateChecklist()"> First-flush chamber has an accessible drain valve</label>
+                    <label class="check-item"><input type="checkbox" onchange="updateChecklist()"> Storage tank is opaque to prevent algae growth</label>
+                    <label class="check-item"><input type="checkbox" onchange="updateChecklist()"> Overflow pipe is routed to a garden or recharge pit</label>
+                </div>
+                <div style="margin-top: 20px;">
+                    <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 0.9rem;">
+                        <span>Site Readiness Score</span>
+                        <span id="checkScore">0%</span>
+                    </div>
+                    <div class="progress-outer">
+                        <div class="progress-inner" id="checkBar" style="width: 0%;"></div>
+                    </div>
+                </div>
             </div>
-            <div class="fe
+        </div>
+    </section>
+
+    <!-- ==================== PAGE 5: TANK SIZER & ROI PLANNER ==================== -->
+    <section class="page-view" id="page-roi">
+        <div class="page-header">
+            <span class="page-tag">Module 05 • Storage & Financials</span>
+            <h1>Storage Tank Sizer & 5-Year ROI Simulator</h1>
+            <p>Determine the ideal tank volume for dry spells and forecast cumulative savings over 5 years.</p>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <h3 style="margin-bottom: 16px;">Household Demand & Cost Inputs</h3>
+                <div class="form-group">
+                    <label>Family Members: <span id="lblPeople" style="color: var(--primary);">5 People</span></label>
+                    <input type="range" id="roiPeople" min="1" max="15" value="5" oninput="updateROI()">
+                </div>
+                <div class="form-group">
+                    <label>Dry Days Reserve Target: <span id="lblDry" style="color: var(--primary);">15 Days</span></label>
+                    <input type="range" id="roiDryDays" min="5" max="60" value="15" oninput="updateROI()">
+                </div>
+                <div class="form-group">
+                    <label>Daily Water Usage per Person (Litres)</label>
+                    <input type="number" id="roiPerCapita" value="135" min="50" max="300" oninput="updateROI()">
+                </div>
+                <div class="form-group">
+                    <label>Estimated Installation Cost (PKR)</label>
+                    <input type="number" id="roiSetupCost" value="95000" min="10000" oninput="updateROI()">
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 16px;">Tank & Payback Forecast</h3>
+                <div class="grid-2" style="gap: 14px; margin-bottom: 18px;">
+                    <div class="metric-card accent">
+                        <small>RECOMMENDED TANK CAPACITY</small>
+                        <div class="metric-val" id="roiTankSize">10,500 L</div>
+                        <small id="roiTankDims" style="color: var(--primary); font-weight: 600;">Approx. 2.2m × 2.2m × 2.2m</small>
+                    </div>
+                    <div class="metric-card accent">
+                        <small>ESTIMATED PAYBACK PERIOD</small>
+                        <div class="metric-val" id="roiPaybackYears">0.3 Years</div>
+                        <small id="roiAnnualCash" style="color: var(--secondary); font-weight: 600;">Based on current calculator yield</small>
+                    </div>
+                </div>
+
+                <h4>5-Year Cumulative Financial Projection</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Year</th>
+                            <th>Cumulative Savings</th>
+                            <th>Net Profit (After Setup)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="roiTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== PAGE 6: SUSTAINABILITY & ECO QUIZ ==================== -->
+    <section class="page-view" id="page-quiz">
+        <div class="page-header">
+            <span class="page-tag">Module 06 • Environmental Impact</span>
+            <h1>Urban Water Sustainability & Eco Quiz</h1>
+            <p>Learn how decentralized rainwater harvesting protects aquifers and test your knowledge below.</p>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <h3>Why Decentralized Harvesting Matters</h3>
+                <p style="color: var(--text-muted); margin: 10px 0 16px;">Rapid urbanization replaces permeable soil with concrete, causing stormwater runoff and falling groundwater levels.</p>
+                <div class="metric-card" style="margin-bottom: 12px;">
+                    <h4>🌊 Flood Mitigation</h4>
+                    <p style="font-size: 0.88rem; color: var(--text-muted);">Holding back peak monsoon rainfall across thousands of rooftops lowers street flooding pressure.</p>
+                </div>
+                <div class="metric-card" style="margin-bottom: 12px;">
+                    <h4>🔋 Aquifer Recharge</h4>
+                    <p style="font-size: 0.88rem; color: var(--text-muted);">Filtered rainwater fed into recharge wells directly replenishes underground water tables.</p>
+                </div>
+                <div class="metric-card">
+                    <h4>⚡ Energy Conservation</h4>
+                    <p style="font-size: 0.88rem; color: var(--text-muted);">Using gravity-fed roof water reduces electricity consumed by deep tube-well pumps.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                    <h3>Interactive Water Literacy Quiz</h3>
+                    <span class="page-tag" id="quizScoreBadge">Score: 0 / 4</span>
+                </div>
+                <div id="quizContainer"></div>
+                <button class="btn" style="margin-top: 12px; width: 100%;" onclick="resetQuiz()">Restart Quiz</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== PAGE 7: PROJECT ARCHITECTURE & CONTACT ==================== -->
+    <section class="page-view" id="page-about">
+        <div class="page-header">
+            <span class="page-tag">Module 07 • Documentation & Feedback</span>
+            <h1>About Dropwise & Contact</h1>
+            <p>Built as an interactive ICT web application evolved from a C++ console prototype into a full 7-module browser platform.</p>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <span class="team-badge">Engineering & ICT Stack</span>
+                <h3>How Dropwise Computes Results</h3>
+                <p style="color: var(--text-muted); font-size: 0.92rem; margin: 10px 0 16px;">Every calculation follows international civil engineering guidelines for rooftop catchment systems:</p>
+                <div class="metric-card" style="margin-bottom: 12px;">
+                    <strong>1. Core Yield Equation:</strong><br>
+                    <code>Yield (L) = Area (m²) × Rainfall (mm) × Runoff Coeff × (1 - FirstFlush)</code>
+                </div>
+                <div class="metric-card" style="margin-bottom: 12px;">
+                    <strong>2. Unit Conversions:</strong><br>
+                    <code>1 Marla = 25.2929 m² | 1 Sq.Ft = 0.092903 m²</code>
+                </div>
+                <div class="metric-card">
+                    <strong>3. Frontend Architecture:</strong><br>
+                    Pure HTML5, CSS3 Grid/Flexbox with Dark Mode variables, and modular JavaScript state synchronization across all 7 pages.
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Send Project Feedback or Inquiry</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">Have suggestions for adding more cities or features? Drop a message below.</p>
+                <form onsubmit="submitFeedback(event)">
+                    <div class="form-group">
+                        <label>Your Name</label>
+                        <input type="text" id="fbName" required placeholder="Enter your name">
+                    </div>
+                    <div class="form-group">
+                        <label>Your City</label>
+                        <input type="text" id="fbCity" required placeholder="e.g., Rawalpindi / Islamabad">
+                    </div>
+                    <div class="form-group">
+                        <label>Message / Suggestion</label>
+                        <textarea id="fbMsg" rows="4" required placeholder="Share your feedback on Dropwise..."></textarea>
+                    </div>
+                    <button type="submit" class="btn" style="width: 100%;">Submit Feedback</button>
+                </form>
+                <div id="fbSuccess" style="display: none; margin-top: 14px;" class="metric-card accent">
+                    <strong>✅ Thank you!</strong> Your feedback has been recorded for the Dropwise ICT project.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <strong>Dropwise</strong> — 7-Module Smart Rainwater Harvesting Platform | Built with HTML5, CSS3 & JavaScript
+    </footer>
+
+    <script>
+        const CITY_DATA = {
+            "Islamabad": { rain: [60, 70, 80, 55, 35, 70, 300, 320, 120, 25, 15, 30], season: "Jul–Aug Monsoon", desc: "High annual rainfall driven by strong summer monsoon currents (July–August) and winter western disturbances." },
+            "Lahore":    { rain: [25, 30, 35, 20, 20, 55, 200, 190, 80, 10, 5, 10], season: "Jul–Aug Monsoon", desc: "Semi-arid to subtropical climate with heavy monsoon downpours concentrated in July and August." },
+            "Peshawar":  { rain: [35, 45, 60, 40, 20, 25, 120, 110, 45, 15, 10, 20], season: "Mar & Jul–Aug", desc: "Bi-modal rainfall pattern benefiting from both spring western rainstorms and summer monsoon spells." },
+            "Quetta":    { rain: [50, 45, 40, 15, 5, 2, 12, 10, 2, 3, 8, 25], season: "Dec–Mar Winter", desc: "Arid highland climate receiving most of its precipitation from winter snow and spring rains." },
+            "Karachi":   { rain: [6, 9, 8, 3, 1, 8, 85, 50, 15, 2, 1, 4], season: "Jul–Aug Monsoon", desc: "Coastal arid climate where short, intense monsoon bursts in July and August provide the bulk of annual water." }
+        };
+
+        const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        let latestAnnualLitres = 247668;
+        let latestAnnualSavings = 371502;
+        // Navigation between the 7 pages
+        function switchPage(pageId) {
+            document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + pageId).classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.page === pageId);
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Dark / Light Mode Toggle
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            document.getElementById('themeBtn').innerText = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
+        }
+
+        // Page 2: Calculator Sync & Update
+        function syncArea(val) {
+            const num = Math.max(1, parseFloat(val) || 1);
+            document.getElementById('rangeArea').value = Math.min(40, num);
+            document.getElementById('inputArea').value = num;
+            document.getElementById('lblArea').innerText = num;
+            updateCalculator();
+        }
+
+        function updateCalculator() {
+            const area = parseFloat(document.getElementById('inputArea').value) || 10;
+            const unit = document.getElementById('unitSelect').value;
+            const coeff = parseFloat(document.getElementById('roofSelect').value);
+            const city = document.getElementById('citySelect').value;
+            const flushPct = parseInt(document.getElementById('flushRange').value) || 10;
+            const tankerRate = parseFloat(document.getElementById('tankerInput').value) || 1500;
+
+            document.getElementById('lblFlush').innerText = flushPct + "%";
+
+            let sqm = area;
+            if (unit === "marla") sqm = area * 25.2929;
+            else if (unit === "sqft") sqm = area * 0.092903;
+
+            const monthlyRain = CITY_DATA[city].rain;
+            let totalLitres = 0;
+            let peakVal = 0;
+            let peakMonth = "Jul";
+            const monthlyLitres = monthlyRain.map((mm, idx) => {
+                const l = sqm * mm * coeff * (1 - flushPct / 100);
+                totalLitres += l;
+                if (l > peakVal) { peakVal = l; peakMonth = MONTHS[idx]; }
+                return l;
+            });
+
+            const savings = (totalLitres / 1000) * tankerRate;
+            latestAnnualLitres = totalLitres;
+            latestAnnualSavings = savings;
+
+            document.getElementById('outLitres').innerText = Math.round(totalLitres).toLocaleString() + " L";
+            document.getElementById('outCubic').innerText = (totalLitres / 1000).toFixed(1) + " m³ / year";
+            document.getElementById('outSavings').innerText = "PKR " + Math.round(savings).toLocaleString();
+            document.getElementById('outTankers').innerText = Math.round(totalLitres / 1000) + " tankers (1,000L) saved";
+            document.getElementById('outSqm').innerText = sqm.toFixed(1) + " m²";
+            document.getElementById('outPeakMonth').innerText = peakMonth;
+            document.getElementById('outPeakLitres').innerText = Math.round(peakVal).toLocaleString() + " L in " + peakMonth;
+
+            renderBarChart('calcChart', monthlyLitres, monthlyRain);
+            updateROI();
+        }
+
+        function renderBarChart(containerId, values, mmArray) {
+            const box = document.getElementById(containerId);
+            box.innerHTML = '';
+            const maxVal = Math.max(...values, 1);
+            values.forEach((v, i) => {
+                const pct = Math.max(5, (v / maxVal) * 100);
+                const col = document.createElement('div');
+                col.className = 'bar-wrap';
+                col.title = `${MONTHS[i]}: ${Math.round(v).toLocaleString()} (${mmArray[i]} mm)`;
+                col.innerHTML = `<div class="bar" style="height:${pct}%"></div><span class="bar-lbl">${MONTHS[i]}</span>`;
+                box.appendChild(col);
+            });
+        }
+
+        // Page 3: City Explorer
+        function renderCityDetail(cityName, btnEl) {
+            if (btnEl) {
+                document.querySelectorAll('.city-tab').forEach(t => t.classList.remove('active'));
+                btnEl.classList.add('active');
+            }
+            const info = CITY_DATA[cityName];
+            const totalMm = info.rain.reduce((a, b) => a + b, 0);
+            const sampleYield = 10 * 25.2929 * totalMm * 0.85 * 0.90;
+
+            document.getElementById('cityTitle').innerText = cityName + " Climate Profile";
+            document.getElementById('cityDesc').innerText = info.desc;
+            document.getElementById('cityTotalMm').innerText = totalMm.toLocaleString() + " mm";
+            document.getElementById('citySampleYield').innerText = Math.round(sampleYield).toLocaleString() + " L";
+            renderBarChart('cityChart', info.rain, info.rain);
+        }
+
+        function populateCityTable() {
+            const tbody = document.getElementById('cityTableBody');
+            tbody.innerHTML = '';
+            Object.keys(CITY_DATA).forEach(city => {
+                const totalMm = CITY_DATA[city].rain.reduce((a, b) => a + b, 0);
+                const yieldL = Math.round(10 * 25.2929 * totalMm * 0.85 * 0.90);
+                tbody.innerHTML += `<tr>
+                    <td><strong>${city}</strong></td>
+                    <td>${totalMm.toLocaleString()} mm</td>
+                    <td>${yieldL.toLocaleString()} L</td>
+                    <td>${CITY_DATA[city].season}</td>
+                </tr>`;
+            });
+        }
+
+        // Page 4: System Designer & Checklist
+        function showStageInfo(stage) {
+            const notes = {
+                1: "<strong>Stage 1 Maintenance:</strong> Clean gutter leaf meshes before monsoon season in June and after autumn leaf fall.",
+                2: "<strong>Stage 2 Maintenance:</strong> Unscrew the bottom cap of the first-flush standpipe after each rainstorm to release settled dust.",
+                3: "<strong>Stage 3 Maintenance:</strong> Wash the top gravel and sand filter layers once every 6 months for crystal-clear water.",
+                4: "<strong>Stage 4 Maintenance:</strong> Keep the storage cistern tightly sealed against sunlight and mosquitoes; inspect overflow pipes."
+            };
+            document.getElementById('stageDetailBox').innerHTML = notes[stage];
+        }
+
+        function updateChecklist() {
+            const boxes = document.querySelectorAll('#checklistContainer input[type="checkbox"]');
+            const checked = Array.from(boxes).filter(b => b.checked).length;
+            const pct = Math.round((checked / boxes.length) * 100);
+            document.getElementById('checkScore').innerText = pct + "%";
+            document.getElementById('checkBar').style.width = pct + "%";
+        }
+
+        // Page 5: Tank & ROI Planner
+        function updateROI() {
+            const people = parseInt(document.getElementById('roiPeople').value) || 5;
+            const dryDays = parseInt(document.getElementById('roiDryDays').value) || 15;
+            const perCapita = parseFloat(document.getElementById('roiPerCapita').value) || 135;
+            const setupCost = parseFloat(document.getElementById('roiSetupCost').value) || 95000;
+
+            document.getElementById('lblPeople').innerText = people + " People";
+            document.getElementById('lblDry').innerText = dryDays + " Days";
+
+            const rawDemand = people * dryDays * perCapita;
+            const recTank = Math.ceil(rawDemand / 500) * 500;
+            const sideMeters = Math.cbrt(recTank / 1000).toFixed(1);
+
+            const payback = latestAnnualSavings > 0 ? (setupCost / latestAnnualSavings) : 0;
+
+            document.getElementById('roiTankSize').innerText = recTank.toLocaleString() + " L";
+            document.getElementById('roiTankDims').innerText = `Cube approx. ${sideMeters}m × ${sideMeters}m × ${sideMeters}m`;
+            document.getElementById('roiPaybackYears').innerText = payback.toFixed(1) + " Years";
+            document.getElementById('roiAnnualCash').innerText = `Annual savings: PKR ${Math.round(latestAnnualSavings).toLocaleString()}`;
+
+            const tbody = document.getElementById('roiTableBody');
+            tbody.innerHTML = '';
+            for (let yr = 1; yr <= 5; yr++) {
+                const cumSavings = latestAnnualSavings * yr;
+                const netProfit = cumSavings - setupCost;
+                const color = netProfit >= 0 ? "var(--secondary)" : "var(--text-muted)";
+                tbody.innerHTML += `<tr>
+                    <td>Year ${yr}</td>
+                    <td>PKR ${Math.round(cumSavings).toLocaleString()}</td>
+                    <td style="color:${color}; font-weight:700;">PKR ${Math.round(netProfit).toLocaleString()}</td>
+                </tr>`;
+            }
+        }
+
+        // Page 6: Interactive Eco Quiz
+        const QUIZ_DATA = [
+            { q: "1. How many litres of water does 1 mm of rain produce on a 1 m² roof?", opts: ["0.1 Litres", "1 Litre", "10 Litres"], ans: 1 },
+            { q: "2. What is the main purpose of a First-Flush Diverter?", opts: ["Increase water pressure", "Discard dusty initial roof runoff", "Heat the stored water"], ans: 1 },
+            { q: "3. Which roof material gives the highest rainwater runoff efficiency?", opts: ["Smooth Metal Sheet (90%)", "Asphalt Shingles (75%)", "Gravel Roof (50%)"], ans: 0 },
+            { q: "4. How many square metres equal 1 Marla in Pakistan?", opts: ["15.50 m²", "25.29 m²", "40.00 m²"], ans: 1 }
+        ];
+        let quizScore = 0;
+        let answeredSet = new Set();
+
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+            QUIZ_DATA.forEach((item, qIdx) => {
+                const div = document.createElement('div');
+                div.style.marginBottom = "18px";
+                div.innerHTML = `<p style="font-weight:700; margin-bottom:8px;">${item.q}</p>`;
+                item.opts.forEach((opt, oIdx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'quiz-option';
+                    btn.innerText = opt;
+                    btn.onclick = () => handleQuizAnswer(qIdx, oIdx, btn, div);
+                    div.appendChild(btn);
+                });
+                container.appendChild(div);
+            });
+        }
+
+        function handleQuizAnswer(qIdx, oIdx, btn, parentDiv) {
+            if (answeredSet.has(qIdx)) return;
+            answeredSet.add(qIdx);
+            const correctIdx = QUIZ_DATA[qIdx].ans;
+            const allBtns = parentDiv.querySelectorAll('.quiz-option');
+            if (oIdx === correctIdx) {
+                btn.classList.add('correct');
+                quizScore++;
+            } else {
+                btn.classList.add('wrong');
+                allBtns[correctIdx].classList.add('correct');
+            }
+            document.getElementById('quizScoreBadge').innerText = `Score: ${quizScore} / ${QUIZ_DATA.length}`;
+        }
+
+        function resetQuiz() {
+            quizScore = 0;
+            answeredSet.clear();
+            document.getElementById('quizScoreBadge').innerText = `Score: 0 / ${QUIZ_DATA.length}`;
+            renderQuiz();
+        }
+
+        // Page 7: Feedback Form
+        function submitFeedback(e) {
+            e.preventDefault();
+            document.getElementById('fbSuccess').style.display = 'block';
+            e.target.reset();
+        }
+
+        // Initialize all modules on load
+        window.onload = () => {
+            updateCalculator();
+            renderCityDetail('Islamabad');
+            populateCityTable();
+            renderQuiz();
+        };
+    </script>
+</body>
+</html>
+
+      
