@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dropwise — Rainwater Harvesting & Savings Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
+            --primary-light: #e0f2fe;
+            --secondary: #0d9488;
+            --secondary-light: #ccfbf1;
+            --bg-main: #f8fafc;
+            --card-bg: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* Navbar */
+        nav {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            letter-spacing: -0.5px;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 24px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #0f172a 0%, #0369a1 55%, #0d9488 100%);
+            color: white;
+            padding: 4.5rem 5% 5.5rem;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            letter-spacing: 0.3px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 4vw, 3.2rem);
+            font-weight: 800;
+            max-width: 800px;
+            margin: 0 auto 1rem;
+            line-height: 1.15;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: #e0f2fe;
+            max-width: 650px;
+            margin: 0 auto 2rem;
+        }
+
+        .hero-btn {
+            display: inline-block;
+            background: white;
+            color: var(--primary-dark);
+            padding: 14px 30px;
+            border-radius: 10px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .hero-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Main Calculator Container */
+        .container {
+            max-width: 1200px;
+            margin: -3rem auto 4rem;
+            padding: 0 5%;
+        }
+
+        .calc-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.25fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .calc-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 22px;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-dark);
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            color: var(--text-dark);
+            background: #f8fafc;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+            margin-top: 8px;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+        }
+
+        /* Dashboard Metrics */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 520px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .metric-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+            transition: transform 0.2s;
+        }
+
+        .metric-box.highlight {
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary-light));
+            border-color: #bae6fd;
+        }
+
+        .metric-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .metric-value {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin: 4px 0;
+        }
+
+        .metric-sub {
+            font-size: 0.82rem;
+            color: var(--primary-dark);
+            font-weight: 500;
+        }
+
+        /* Scenario Bars */
+        .scenarios {
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 18px;
+            border: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
+
+        .scenarios h4 {
+            font-size: 0.95rem;
+            margin-bottom: 14px;
+            color: var(--text-dark);
+        }
+
+        .scenario-item {
+            margin-bottom: 12px;
+        }
+
+        .scenario-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .scenario-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.5s ease;
+        }
+
+        /* Monthly Chart */
+        .chart-section h4 {
+            font-size: 0.95rem;
+            margin-bottom: 14px;
+        }
+
+        .bar-chart {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 8px;
+            height: 160px;
+            align-items: end;
+            padding: 14px 10px 8px;
+            background: #f8fafc;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+        }
+
+        .bar-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            justify-content: flex-end;
+        }
+
+        .bar-fill {
+            width: 100%;
+            max-width: 24px;
+            background: linear-gradient(180deg, var(--primary), var(--secondary));
+            border-radius: 6px 6px 0 0;
+            transition: height 0.5s ease;
+            position: relative;
+        }
+
+        .bar-fill:hover {
+            opacity: 0.85;
+        }
+
+        .bar-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        /* Info & Features Section */
+        .section {
+            max-width: 1200px;
+            margin: 4rem auto;
+            padding: 0 5%;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        @media (max-width: 800px) {
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .feature-card {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        }
+
+        .feature-icon {
+            font-size: 1.8rem;
+            margin-bottom: 12px;
+        }
+
+        .feature-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* Footer */
+        footer {
+            background: #0f172a;
+            color: #94a3b8;
+            text-align: center;
+            padding: 2.5rem 5%;
+            margin-top: 4rem;
+            font-size: 0.9rem;
+        }
+
+        footer strong {
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">
+            <div class="logo-icon">💧</div>
+            <span>Dropwise</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#calculator">Calculator</a></li>
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#benefits">Sustainability</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Banner -->
+    <header class="hero">
+        <div class="hero-badge">Smart Water Conservation & Financial Planner</div>
+        <h1>Turn Every Raindrop Into Clean Water & Real Savings</h1>
+        <p>Calculate your roof's rainwater harvesting potential, estimate optimal storage tank capacity, and see how much you save on water tanker costs across major cities.</p>
+        <a href="#calculator" class="hero-btn">Launch Calculator</a>
+    </header>
+
+    <!-- Main Calculator Section -->
+    <main class="container" id="calculator">
+        <div class="calc-grid">
+            
+            <!-- Left Card: User Inputs -->
+            <div class="card">
+                <h2 class="card-title">🏠 Roof & Household Setup</h2>
+                <p class="card-subtitle">Enter your property details to calculate annual harvest yield.</p>
+
+                <div class="form-group">
+                    <label for="roofArea">Roof Catchment Area</label>
+                    <div class="input-row">
+                        <input type="number" id="roofArea" value="10" min="1" step="any">
+                        <select id="areaUnit" style="max-width: 145px;">
+                            <option value="marla" selected>Marla</option>
+                            <option value="sqft">Sq. Feet</option>
+                            <option value="sqm">Sq. Metres</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="roofType">Roof Material (Runoff Efficiency)</label>
+                    <select id="roofType">
+                        <option value="0.90">Metal Sheet (90% Efficiency)</option>
+                        <option value="0.85" selected>Concrete / RCC (85% Efficiency)</option>
+                        <option value="0.80">Clay / Concrete Tiles (80% Efficiency)</option>
+                        <option value="0.75">Asphalt Shingles (75% Efficiency)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="citySelect">Select City (Annual Rainfall Profile)</label>
+                    <select id="citySelect">
+                        <option value="Islamabad" selected>Islamabad (1,280 mm/yr)</option>
+                        <option value="Lahore">Lahore (740 mm/yr)</option>
+                        <option value="Peshawar">Peshawar (525 mm/yr)</option>
+                        <option value="Quetta">Quetta (217 mm/yr)</option>
+                        <option value="Karachi">Karachi (192 mm/yr)</option>
+                    </select>
+                </div>
+
+                <div class="input-row">
+                    <div class="form-group" style="flex: 1;">
+                        <label for="people">Household Size</label>
+                        <input type="number" id="people" value="5" min="1" max="50">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label for="dryDays">Dry Days Reserve</label>
+                        <input type="number" id="dryDays" value="15" min="1" max="180">
+                    </div>
+                </div>
+
+                <div class="input-row">
+                    <div class="form-group" style="flex: 1;">
+                        <label for="tankerRate">Tanker Rate (PKR / 1000L)</label>
+                        <input type="number" id="tankerRate" value="1500" min="100">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label for="setupCost">System Cost (PKR)</label>
+                        <input type="number" id="setupCost" value="85000" min="1000">
+                    </div>
+                </div>
+
+                <button class="btn-primary" onclick="calculateAll()">Calculate Rainwater Yield</button>
+            </div>
+
+            <!-- Right Card: Results Dashboard -->
+            <div class="card">
+                <h2 class="card-title">📊 Harvesting & Savings Dashboard</h2>
+                <p class="card-subtitle" id="summarySubtitle">Showing annual estimates for a 10 Marla Concrete roof in Islamabad.</p>
+
+                <div class="metrics-grid">
+                    <div class="metric-box highlight">
+                        <div class="metric-label">Annual Water Collected</div>
+                        <div class="metric-value" id="resLitres">0 L</div>
+                        <div class="metric-sub" id="resCubic">0 m³ (after 10% first-flush)</div>
+                    </div>
+
+                    <div class="metric-box highlight">
+                        <div class="metric-label">Annual Tanker Savings</div>
+                        <div class="metric-value" id="resSavings">PKR 0</div>
+                        <div class="metric-sub" id="resPayback">Payback: 0.0 years</div>
+                    </div>
+
+                    <div class="metric-box">
+                        <div class="metric-label">Recommended Tank</div>
+                        <div class="metric-value" id="resTank">0 L</div>
+                        <div class="metric-sub" id="resDemand">Covers 15 dry days</div>
+                    </div>
+
+                    <div class="metric-box">
+                        <div class="metric-label">Annual Demand Covered</div>
+                        <div class="metric-value" id="resCoverage">0%</div>
+                        <div class="metric-sub" id="resPeople">For 5 family members</div>
+                    </div>
+                </div>
+
+                <!-- Scenario Comparison -->
+                <div class="scenarios">
+                    <h4>Rainfall Scenario Comparison (Annual Yield)</h4>
+                    <div class="scenario-item">
+                        <div class="scenario-header">
+                            <span>Low Rainfall Year (50%)</span>
+                            <span id="scenLowText">0 L</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="scenLowBar" style="width: 33%;"></div>
+                        </div>
+                    </div>
+                    <div class="scenario-item">
+                        <div class="scenario-header">
+                            <span>Normal Rainfall Year (100%)</span>
+                            <span id="scenNormText">0 L</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="scenNormBar" style="width: 66%;"></div>
+                        </div>
+                    </div>
+                    <div class="scenario-item">
+                        <div class="scenario-header">
+                            <span>Heavy Monsoon Year (150%)</span>
+                            <span id="scenHighText">0 L</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="scenHighBar" style="width: 100%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Monthly Bar Chart -->
+                <div class="chart-section">
+                    <h4>Monthly Collection Breakdown (Litres)</h4>
+                    <div class="bar-chart" id="monthlyChart"></div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- How It Works Section -->
+    <section class="section" id="how-it-works">
+        <div class="section-header">
+            <h2>Engineering Behind Dropwise</h2>
+            <p>Built on standard hydrological runoff formulas with real-world loss adjustments.</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📐</div>
+                <h3>1. Catchment Area Conversion</h3>
+                <p>Converts Marla (25.29 m²) and Square Feet (0.0929 m²) into metric square metres where 1 mm of rain equals 1 litre per square metre.</p>
+            </div>
+            <div class="fe
